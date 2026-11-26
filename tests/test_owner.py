@@ -26,32 +26,28 @@ class OwnerMenuTests(unittest.TestCase):
         self.db_patch.start()
 
         self.app = create_app()
-        self.app.config.update(TESTING=True, OWNER_PASSWORD="test-owner-password")
+        self.app.config.update(TESTING=True)
         self.client = self.app.test_client()
 
     def tearDown(self):
         self.db_patch.stop()
         self.temp_dir.cleanup()
 
-    def login(self):
-        return self.client.post(
-            "/owner/login",
-            data={"password": "test-owner-password"},
-            follow_redirects=True,
-        )
-
-    def test_owner_pages_require_login(self):
-        response = self.client.get("/owner/menu")
+    def test_owner_pages_open_without_login(self):
+        response = self.client.get("/owner")
         self.assertEqual(response.status_code, 302)
-        self.assertIn("/owner/login", response.headers["Location"])
+        self.assertTrue(response.headers["Location"].endswith("/owner/menu"))
 
-        response = self.client.get("/owner/login")
+        response = self.client.get("/owner/menu")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Owner password", response.data)
+        self.assertIn(b"Add a new dish", response.data)
+
+        # Old sign-in links now redirect straight to the open Owner workspace.
+        response = self.client.get("/owner/login")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.headers["Location"].endswith("/owner/menu"))
 
     def test_owner_can_add_edit_hide_and_plan_a_dish(self):
-        self.login()
-
         dish_form = {
             "name": "Demo Veg Pulao",
             "category": "Rice Specialties",

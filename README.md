@@ -203,19 +203,21 @@ python tests/test_api.py
 python tests/test_seed_demo.py
 ```
 
-### 6. Configure Owner Menu Management (Recommended)
+### 6. Open Owner Menu Management
 
-Before starting the server, set an owner password in the same PowerShell terminal:
+The Owner workspace is available without a password for the project demonstration.
+
+Start the app:
 
 ```powershell
-$env:OWNER_PASSWORD = "Choose-A-Strong-Private-Password"
-$env:SECRET_KEY = [guid]::NewGuid().ToString("N")
 python run.py
 ```
 
-Open `http://127.0.0.1:5000/owner`, sign in with that password, and use **Menu Management** to add dishes, edit prices and recent average servings, hide or activate dishes, and add a dish to today's demand plan. Adding a dish to today's plan runs the saved demand model and creates its kitchen-plan row.
+Open `http://127.0.0.1:5000/owner` to add dishes, edit prices and recent average servings, hide or activate dishes, and add a dish to today's demand plan. Adding a dish to today's plan runs the saved demand model and creates its kitchen-plan row.
 
-For Vercel, add both `OWNER_PASSWORD` and a stable, randomly generated `SECRET_KEY` as Environment Variables for the Production environment, then redeploy. Do not put either value in source code or commit them to GitHub. Owner access remains disabled until `OWNER_PASSWORD` is configured.\n\n**Database note:** Local SQLite data persists in your project folder. The current Vercel configuration uses SQLite under `/tmp`, which is temporary serverless storage. Do not use the hosted owner page for real menu changes until the app is connected to a persistent database (for example, managed PostgreSQL or Turso). The local owner workspace is suitable for development and mentor demonstrations.
+**Access warning:** Owner menu controls are intentionally open without sign-in in this demo. Anyone who can access the hosted site can change menu items and create kitchen plans. Do not use this configuration for a public production canteen without adding proper authentication and authorization.
+
+**Database note:** Local SQLite data persists in your project folder. The current Vercel configuration uses SQLite under `/tmp`, which is temporary serverless storage. Hosted menu changes are not guaranteed to persist across serverless instances. Use a persistent database (for example, managed PostgreSQL or Turso) before using the hosted app for real operations.
 
 ### 7. Launch the ZeroPlate Platform
 ```bash

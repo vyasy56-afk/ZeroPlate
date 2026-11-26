@@ -1,13 +1,10 @@
 """
-Owner-only menu management.
+Open demo menu-management workspace.
 
-The owner password is configured with the OWNER_PASSWORD environment variable.
-No owner password is hard-coded into the repository.
+The owner menu is intentionally accessible without sign-in for demonstrations.
 """
 
-import secrets
 from datetime import datetime
-from functools import wraps
 
 from flask import (
     Blueprint,
@@ -15,7 +12,6 @@ from flask import (
     redirect,
     render_template,
     request,
-    session,
     url_for,
 )
 
@@ -26,14 +22,6 @@ owner_bp = Blueprint("owner", __name__, url_prefix="/owner")
 
 MEAL_TYPES = ("Breakfast", "Lunch", "Snacks", "Dinner")
 
-
-def owner_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if not session.get("owner_authenticated"):
-            return redirect(url_for("owner.login", next=request.path))
-        return view(*args, **kwargs)
-    return wrapped
 
 
 def _read_dish_form(form):
@@ -82,43 +70,16 @@ def _read_dish_form(form):
 
 @owner_bp.route("/")
 def home():
-    if session.get("owner_authenticated"):
-        return redirect(url_for("owner.menu"))
-    return redirect(url_for("owner.login"))
+    return redirect(url_for("owner.menu"))
 
 
 @owner_bp.route("/login", methods=["GET", "POST"])
 def login():
-    configured_password = current_app.config.get("OWNER_PASSWORD", "")
-    error = ""
-
-    if request.method == "POST":
-        supplied_password = request.form.get("password", "")
-        if not configured_password:
-            error = "Owner access is not configured yet. Set OWNER_PASSWORD and restart the application."
-        elif secrets.compare_digest(supplied_password, configured_password):
-            session.clear()
-            session["owner_authenticated"] = True
-            return redirect(url_for("owner.menu"))
-        else:
-            error = "The owner password is incorrect."
-
-    return render_template(
-        "owner_login.html",
-        password_configured=bool(configured_password),
-        error=error,
-    )
-
-
-@owner_bp.route("/logout", methods=["POST"])
-@owner_required
-def logout():
-    session.clear()
-    return redirect(url_for("owner.login"))
+    """Keep old bookmarks working; Owner access no longer uses a login page."""
+    return redirect(url_for("owner.menu"))
 
 
 @owner_bp.route("/menu")
-@owner_required
 def menu():
     conn = get_db_connection()
     settings = conn.execute(
@@ -154,7 +115,6 @@ def menu():
 
 
 @owner_bp.route("/menu/add", methods=["POST"])
-@owner_required
 def add_dish():
     try:
         dish = _read_dish_form(request.form)
@@ -177,7 +137,6 @@ def add_dish():
 
 
 @owner_bp.route("/menu/<int:item_id>/update", methods=["POST"])
-@owner_required
 def update_dish(item_id):
     try:
         dish = _read_dish_form(request.form)
@@ -204,7 +163,6 @@ def update_dish(item_id):
 
 
 @owner_bp.route("/menu/<int:item_id>/toggle", methods=["POST"])
-@owner_required
 def toggle_dish(item_id):
     conn = get_db_connection()
     item = conn.execute(
@@ -226,7 +184,6 @@ def toggle_dish(item_id):
 
 
 @owner_bp.route("/menu/<int:item_id>/plan", methods=["POST"])
-@owner_required
 def add_to_today_plan(item_id):
     conn = get_db_connection()
     item = conn.execute(

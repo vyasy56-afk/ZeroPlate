@@ -10,13 +10,11 @@
             <h1 class="page-title">Menu management</h1>
             <p class="page-description">Add dishes, update their prices and expected daily sales, then add them to today's demand plan.</p>
         </div>
-        <form method="POST" action="{{ url_for('owner.logout') }}">
-            <button type="submit" class="btn-secondary">
-                <i data-lucide="log-out" class="w-4 h-4"></i>
-                Sign out
-            </button>
-        </form>
     </header>
+
+    <div class="owner-message owner-message-warning" role="note">
+        Owner controls are open without sign-in for this demonstration. Anyone who can access this site can add, edit or hide dishes.
+    </div>
 
     {% if notice %}
     <div class="owner-message owner-message-success" role="status">
